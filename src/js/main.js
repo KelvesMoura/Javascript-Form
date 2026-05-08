@@ -24,8 +24,6 @@ d.fields.forEach((line) => {
     ? lines.classList.add("fullwidth")
     : (lines.className = "flex flex-col flex-1 mt-4 max-[510px]:w-[300px]");
 
-  if (line.name == "clear") lines.classList.add("mt-[-15px]");
-
   lines.appendChild(field);
   form.appendChild(lines);
 });

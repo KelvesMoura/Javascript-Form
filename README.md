@@ -57,11 +57,51 @@ Javascript-Form/
 
 The project is structured around a clear **separation of concerns**:
 
-### `data.js` — Component Schema Layer
+### `data.js` — Component Schema Layer (Factory Function)
 
-Acts as the **single source of truth** for the form. Each object in the `fields` array defines one UI component — its type, label, name, placeholder, whether it's required, and whether it spans full width.
+Acts as the **single source of truth** for the form. Fields are no longer defined as plain objects — they are created through a **factory function** `createFields()`, following a functional, object-oriented approach.
 
-Adding, removing or reordering a field requires **only a change in the data array** — no HTML, no renderer logic touched.
+```js
+function createFields(
+  field,
+  type,
+  label,
+  name,
+  id,
+  value,
+  placeholder,
+  required,
+  fullwidth,
+) {
+  return {
+    field,
+    type,
+    label,
+    name,
+    id,
+    value,
+    placeholder,
+    required,
+    fullwidth,
+  };
+}
+
+const email = createFields(
+  "input",
+  "email",
+  "Email",
+  "email",
+  "email",
+  "",
+  "Enter your Email...",
+  true,
+  true,
+);
+```
+
+Each field is an **individually named instance**, produced by the factory and then composed into the exported `fields` array. This makes every component explicit, reusable and easy to manage independently.
+
+Adding, removing or reordering a field requires **only a change in the data file** — no HTML, no renderer logic touched.
 
 ### `main.js` — DOM Renderer Layer
 
@@ -79,20 +119,61 @@ The form in `index.html` starts completely empty:
 
 On page load, `main.js` iterates over the `fields` array and builds each input component from scratch — label, wrapper div, input element, attributes and layout classes — all in JavaScript.
 
-### Field Schema Example
+### Field Creation Example
 
 ```js
-{
-  field: "input",
-  type: "email",
-  label: "Email",
-  name: "email",
-  id: "email",
-  value: "",
-  placeholder: "Enter your Email...",
-  required: true,
-  fullwidth: true,
+// Factory function — defines the component contract
+function createFields(
+  field,
+  type,
+  label,
+  name,
+  id,
+  value,
+  placeholder,
+  required,
+  fullwidth,
+) {
+  return {
+    field,
+    type,
+    label,
+    name,
+    id,
+    value,
+    placeholder,
+    required,
+    fullwidth,
+  };
 }
+
+// Each field is a named instance — explicit and self-contained
+const email = createFields(
+  "input",
+  "email",
+  "Email",
+  "email",
+  "email",
+  "",
+  "Enter your Email...",
+  true,
+  true,
+);
+
+// All instances are composed into the exported schema
+export const fields = [
+  name,
+  surname,
+  email,
+  phone,
+  cpf,
+  address,
+  number,
+  zipCode,
+  neighborhood,
+  submit,
+  clear,
+];
 ```
 
 This single object produces a fully labeled, styled and functional email input — rendered entirely by JavaScript.
@@ -116,6 +197,12 @@ This single object produces a fully labeled, styled and functional email input �
 - UI is generated entirely from a **data schema**, not hardcoded HTML
 - Each field object maps 1:1 to a rendered DOM component
 - Changing the UI means changing data — not markup
+
+### 🏭 Functional & Object-Oriented Design
+
+- **Factory function** `createFields()` encapsulates the component contract — every field is created consistently through the same interface
+- Each field is a **named, independent instance** — readable, explicit and easy to maintain
+- Fields are composed into an array for rendering — clean separation between creation and consumption
 
 ### 🌐 DOM Manipulation
 
@@ -154,6 +241,14 @@ python -m http.server 8080
 ```
 
 > ⚠️ Opening `index.html` directly via `file://` may block ES Module imports in some browsers.
+
+---
+
+## ⚠️ Known Limitations
+
+- No form submission handler — data is not sent anywhere
+- No input masking for CPF, phone or ZIP code fields
+- No AI or backend integration
 
 ---
 
